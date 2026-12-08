@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "date": "2026-12-08",
+  "site_date": null,
+  "fetched_at": "2026-12-08T03:09:57.701618+03:00",
+  "components": [
+    {
+      "raw": "Haftalık Menü",
+      "food_id": null,
+      "needs_review": true
+    }
+  ],
+  "unknown_count": 1,
+  "unknowns": [
+    "Haftalık Menü"
+  ],
+  "menu_published_at": "2026-12-08T03:09:57.701618+03:00"
+}
