@@ -1,18 +1,24 @@
 {
   "status": "ok",
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "site_date": null,
-  "fetched_at": "2026-12-11T06:59:02.679361+03:00",
+  "fetched_at": "2026-12-12T00:31:17.087919+03:00",
   "components": [
     {
       "raw": "Haftalık Menü",
       "food_id": null,
       "needs_review": true
+    },
+    {
+      "raw": "Bu gün için menü eklenmemiş",
+      "food_id": null,
+      "needs_review": true
     }
   ],
-  "unknown_count": 1,
+  "unknown_count": 2,
   "unknowns": [
-    "Haftalık Menü"
+    "Haftalık Menü",
+    "Bu gün için menü eklenmemiş"
   ],
-  "menu_published_at": "2026-12-11T06:59:02.679361+03:00"
+  "menu_published_at": "2026-12-12T00:31:17.087919+03:00"
 }

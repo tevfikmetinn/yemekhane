@@ -321,5 +321,12 @@
     "items": [
       "Haftalık Menü"
     ]
+  },
+  {
+    "date": "2026-12-12",
+    "items": [
+      "Haftalık Menü",
+      "Bu gün için menü eklenmemiş"
+    ]
   }
 ]
