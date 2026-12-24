@@ -1,18 +1,63 @@
 {
   "status": "ok",
   "date": "2026-12-21",
-  "site_date": null,
-  "fetched_at": "2026-12-21T08:00:52.940243+03:00",
+  "site_date": "21 Aralık 2026 Pazartesi",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-24T17:54:33.850164+03:00",
   "components": [
     {
-      "raw": "Haftalık Menü",
-      "food_id": null,
-      "needs_review": true
+      "raw": "Orman Kebabı",
+      "role": "Ana Yemek",
+      "food_id": "domates-kebap",
+      "score": 0.769,
+      "auto": false,
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 406.0,
+        "protein_g": 17.2,
+        "carb_g": 14.6,
+        "fat_g": 31.0
+      }
+    },
+    {
+      "raw": "Bulgur Pilavı",
+      "role": "Yardımcı Yemek",
+      "food_id": "bulgur-pilavi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 291.0,
+        "protein_g": 6.5,
+        "carb_g": 37.2,
+        "fat_g": 12.9
+      }
+    },
+    {
+      "raw": "Yayla Çorba",
+      "role": "Eşlikçi",
+      "food_id": "yayla-corbasi",
+      "score": 0.917,
+      "auto": true,
+      "nutrition": {
+        "kcal": 115.0,
+        "protein_g": 3.3,
+        "carb_g": 12.4,
+        "fat_g": 5.8
+      }
+    },
+    {
+      "raw": "Meyve",
+      "role": "Tamamlayıcı",
+      "food_id": "meyve",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 60.0,
+        "carb_g": 15.0
+      }
     }
   ],
-  "unknown_count": 1,
-  "unknowns": [
-    "Haftalık Menü"
-  ],
-  "menu_published_at": "2026-12-21T08:00:52.940243+03:00"
+  "unknown_count": 0,
+  "unknowns": [],
+  "menu_published_at": "2026-12-24T17:54:33.850164+03:00"
 }

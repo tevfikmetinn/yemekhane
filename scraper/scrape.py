@@ -1,14 +1,16 @@
 """Fırat Üni. Üniversite Evi ana sayfasından günlük menüyü çeker.
 
-Strateji:
+Strateji (site Kasım 2026'da haftalık menü tasarımına geçti):
   1. https://unievi.firat.edu.tr/ HTML'i indirilir.
-  2. HTML içinde menünün gireceği "slot" `<!--İçerik Başlangıç-->` ile
-     `<!--İçerik Son-->` yorumları arası. Bu bölge parse edilir.
-  3. Tüm metinsel satırlar bileşen aday'ı olarak alınır, fuzzy matcher'a
-     verilir, eşleşenler bileşen kimliğine bağlanır.
-  4. Bugünün menüsü `data/menus/YYYY-MM-DD.json` olarak yazılır, ek olarak
-     `data/current.json` günceli yansıtır. Hiçbir şey bulunamazsa eski
-     dosyalar dokunulmaz (hafta sonu / kapalı gün korunsun).
+  2. `<!--Üniversite Yemekhanesi Başlangıç-->` sonrasındaki her
+     `<section class="fm-panel">` bir gündür: tarih + yemekler + besin değeri.
+  3. Bugüne kadarki günler `data/menus/YYYY-MM-DD.json` olarak arşivlenir
+     (kaçırılan gün varsa hafta içinde kendiliğinden tamamlanır).
+     Bugünün menüsü ayrıca `data/current.json`'a yazılır.
+  4. Yemek isimleri, fotoğraf bulmak için fuzzy matcher'a verilir. Besin
+     değerleri okulun sitesinden gelir, bizim tahminimiz değildir.
+  5. Bugün için menü yoksa (tatil, hafta sonu) current.json'a dokunulmaz.
+     Menü bölümü var ama tanınmıyorsa hiçbir şey yazılmaz, hata verilir.
 
 Çalıştırma:
   python scraper/scrape.py            # production: gerçek URL'den çeker
@@ -25,7 +27,7 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-from bs4 import BeautifulSoup, Comment
+from bs4 import BeautifulSoup
 
 from matcher import FoodMatcher
 from normalize import clean_display
@@ -74,182 +76,175 @@ def extract_menu_region(html: str) -> str | None:
     return region or None
 
 
-# Slot-içi "box" yapısı: <div class="box"><div class="box__content"><p>YEMEK</p></div></div>
-def extract_items(region_html: str) -> list[str]:
-    """Asıl menü bileşenleri `<div class="box">` içindeki `<p>` etiketleri."""
+MONTHS = {
+    "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
+    "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
+}
+_DATE_RE = re.compile(r"(\d{1,2})\s+([^\W\d_]+)\s+(\d{4})")
+_NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
+NUTRIENTS = {"protein": "protein_g", "karbonhidrat": "carb_g", "yağ": "fat_g"}
+
+
+def _number(text: str) -> float | None:
+    m = _NUM_RE.search(text)
+    return float(m.group().replace(",", ".")) if m else None
+
+
+def _parse_date(text: str) -> str | None:
+    """'24 Aralık 2026 Bugün' -> '2026-12-24'"""
+    m = _DATE_RE.search(text)
+    month = MONTHS.get(m.group(2).lower()) if m else None
+    if not month:
+        return None
+    return f"{int(m.group(3)):04d}-{month:02d}-{int(m.group(1)):02d}"
+
+
+def _parse_dish(dish) -> dict | None:
+    name = dish.select_one(".fm-details strong")
+    raw = clean_display(name.get_text(" ", strip=True)) if name else ""
+    if not raw:
+        return None
+    nutrition = {}
+    energy = dish.select_one(".fm-energy")
+    if energy:
+        nutrition["kcal"] = _number(energy.get_text(" ", strip=True))
+    for span in dish.select(".fm-nut span"):
+        text = span.get_text(" ", strip=True)
+        key = NUTRIENTS.get(text.split(" ")[0].lower()) if text else None
+        if key:
+            nutrition[key] = _number(text)
+    nutrition = {k: v for k, v in nutrition.items() if v is not None}
+    role = dish.select_one(".fm-details small")
+    return {
+        "raw": raw,
+        "role": clean_display(role.get_text(" ", strip=True)) if role else None,
+        "nutrition": nutrition or None,
+    }
+
+
+def extract_days(region_html: str) -> dict[str, dict] | None:
+    """{"2026-12-24": {"site_date": ..., "dishes": [...]}}
+
+    Menü ilan edilmemiş günler atlanır. Hiç tarihli panel yoksa None döner:
+    site tasarımı değişmiş demektir.
+    """
     soup = BeautifulSoup(region_html, "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-
-    items: list[str] = []
-    seen: set[str] = set()
-
-    # Birincil yol: box > box__content > p
-    boxes = soup.find_all("div", class_="box")
-    if boxes:
-        for box in boxes:
-            p = box.find("p")
-            text = p.get_text(" ", strip=True) if p else box.get_text(" ", strip=True)
-            line = clean_display(text)
-            if _looks_like_food(line) and line.lower() not in seen:
-                seen.add(line.lower())
-                items.append(line)
-        return items
-
-    # Yedek yol: box yoksa tüm <p>/<li>'leri tara
-    for el in soup.find_all(["p", "li"]):
-        text = el.get_text(" ", strip=True)
-        line = clean_display(text)
-        if _looks_like_food(line) and line.lower() not in seen:
-            seen.add(line.lower())
-            items.append(line)
-    return items
-
-
-_DATE_RE = re.compile(r"\d{1,2}\s+\w+\s+\d{4}")
-
-
-def _looks_like_food(line: str) -> bool:
-    if not (2 <= len(line) <= 60):
-        return False
-    letters = sum(ch.isalpha() for ch in line)
-    if letters < max(2, len(line) * 0.5):
-        return False
-    low = line.lower()
-    # Başlık/tarih/uyarı satırları
-    if "günün menüsü" in low or "günün menusu" in low:
-        return False
-    if _DATE_RE.search(line):
-        return False
-    if any(k in low for k in ("kcal", "kalori", "öğle", "akşam")):
-        if len(line.split()) <= 3:
-            return False
-    return True
-
-
-def extract_date(region_html: str) -> str | None:
-    """`<h4 class="food-date">18 Mayıs 2026 Pazartesi</h4>` içeriği."""
-    soup = BeautifulSoup(region_html, "html.parser")
-    el = soup.find(class_="food-date")
-    if el:
-        return clean_display(el.get_text(" ", strip=True))
-    return None
+    days: dict[str, dict] = {}
+    recognized = False
+    for panel in soup.select(".fm-panel"):
+        date_el = panel.select_one(".fm-heading small")
+        date = _parse_date(date_el.get_text(" ", strip=True)) if date_el else None
+        if not date:
+            continue
+        recognized = True
+        dishes = [d for d in map(_parse_dish, panel.select(".fm-dish")) if d]
+        if dishes:
+            title = panel.select_one(".fm-heading h3")
+            weekday = title.get_text(" ", strip=True).split(" ")[0] if title else ""
+            day_text = _DATE_RE.search(date_el.get_text(" ", strip=True)).group()
+            days[date] = {"site_date": f"{day_text} {weekday}".strip(), "dishes": dishes}
+        elif panel.select_one(".fm-dish"):
+            return None  # yemek kutusu var ama isim okunamıyor
+    return days if recognized else None
 
 
 def today_iso() -> str:
     return datetime.now(TZ_TR).strftime("%Y-%m-%d")
 
 
-def scrape(html: str | None = None) -> dict:
-    if html is None:
-        html = fetch_html()
-    region = extract_menu_region(html)
-    if region is None:
-        return {"status": "no-slot", "items": [], "fetched_at": datetime.now(TZ_TR).isoformat()}
-    items = extract_items(region)
-    site_date = extract_date(region)
-    if not items:
-        return {
-            "status": "empty-slot",
-            "items": [],
-            "site_date": site_date,
-            "fetched_at": datetime.now(TZ_TR).isoformat(),
-        }
-
-    matcher = FoodMatcher(FOODS_DIR)
+def build_menu(date: str, day: dict, matcher: FoodMatcher, now: str) -> dict:
     components = []
     unknowns = []
-    for raw in items:
-        m = matcher.match(raw)
+    for dish in day["dishes"]:
+        m = matcher.match(dish["raw"])
+        comp = {"raw": dish["raw"], "role": dish["role"], "food_id": m.get("food_id")}
         if m["status"] == "matched":
-            components.append({
-                "raw": raw,
-                "food_id": m["food_id"],
-                "score": m["score"],
-                "auto": True,
-            })
+            comp.update(score=m["score"], auto=True)
         elif m["status"] == "suggest":
-            components.append({
-                "raw": raw,
-                "food_id": m["food_id"],
-                "score": m["score"],
-                "auto": False,
-                "needs_review": True,
-            })
+            comp.update(score=m["score"], auto=False, needs_review=True)
         else:
-            components.append({"raw": raw, "food_id": None, "needs_review": True})
-            unknowns.append(raw)
-
+            comp["needs_review"] = True
+            unknowns.append(dish["raw"])
+        if dish["nutrition"]:
+            comp["nutrition"] = dish["nutrition"]
+        components.append(comp)
     return {
         "status": "ok",
-        "date": today_iso(),
-        "site_date": site_date,
-        "fetched_at": datetime.now(TZ_TR).isoformat(),
+        "date": date,
+        "site_date": day["site_date"],
+        "nutrition_source": "official",
+        "fetched_at": now,
         "components": components,
         "unknown_count": len(unknowns),
         "unknowns": unknowns,
     }
 
 
-def save(result: dict) -> bool:
-    """Sonucu data/ altına yaz. Menü değişmemişse dosyaya hiç dokunma (gereksiz commit engelleme).
-    Geri dönüş: yazıldı mı (True/False).
-    """
+def scrape(html: str | None = None) -> dict:
+    """{"status", "today", "menus"}; menus bugüne kadarki günleri içerir."""
+    if html is None:
+        html = fetch_html()
+    today = today_iso()
+    region = extract_menu_region(html)
+    if region is None:
+        return {"status": "no-slot", "today": today, "menus": []}
+    days = extract_days(region)
+    if days is None:
+        return {"status": "layout-changed", "today": today, "menus": []}
+
+    matcher = FoodMatcher(FOODS_DIR)
+    now = datetime.now(TZ_TR).isoformat()
+    menus = [build_menu(d, days[d], matcher, now) for d in sorted(days) if d <= today]
+    return {"status": "ok" if today in days else "no-menu-today", "today": today, "menus": menus}
+
+
+def _signature(menu: dict) -> tuple:
+    """Zaman damgaları hariç içerik: aynıysa dosya yazılmaz, boşa commit/deploy olmaz."""
+    return (
+        menu.get("date"),
+        json.dumps(menu.get("components", []), ensure_ascii=False, sort_keys=True),
+    )
+
+
+def write_if_changed(path: Path, menu: dict) -> bool:
+    if path.exists():
+        try:
+            if _signature(json.loads(path.read_text(encoding="utf-8"))) == _signature(menu):
+                return False
+        except (json.JSONDecodeError, OSError):
+            pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(menu, ensure_ascii=False, indent=2), encoding="utf-8")
+    return True
+
+
+def save(result: dict) -> None:
     # Bileşen index'i her durumda güncel kalsın (admin paneli kullanır)
     rebuild_foods_index()
 
-    if result["status"] != "ok":
-        print(f"[scrape] status={result['status']}, mevcut dosyalar korunuyor")
-        return False
+    for menu in result["menus"]:
+        menu["menu_published_at"] = menu["fetched_at"]
+        changed = write_if_changed(MENUS_DIR / f"{menu['date']}.json", menu)
+        if menu["date"] == result["today"]:
+            write_if_changed(CURRENT_FILE, menu)
+        if changed:
+            print(f"[scrape] yazıldı: {menu['date']}, {len(menu['components'])} yemek, "
+                  f"{menu['unknown_count']} bilinmeyen")
+            log_unknowns(menu)
+    print(f"[scrape] status={result['status']}, {len(result['menus'])} gün kontrol edildi")
 
-    # Eski current.json ile karşılaştır: menü değişti mi?
-    # (raw + food_id + status üçlüsüne bak — sadece raw'a bakmak yetersizdi,
-    #  çünkü bileşen kütüphanesi güncellense bile aynı raw text "değişmemiş" sayılıyordu)
-    def _comp_sig(c):
-        status = "unknown" if not c.get("food_id") else ("matched" if c.get("auto") else "suggest")
-        return (c.get("raw", ""), c.get("food_id") or "", status)
 
-    menu_changed = True
-    old_published_at = None
-    if CURRENT_FILE.exists():
+def log_unknowns(menu: dict) -> None:
+    if not menu["unknowns"]:
+        return
+    existing = []
+    if UNKNOWN_LOG.exists():
         try:
-            old = json.loads(CURRENT_FILE.read_text(encoding="utf-8"))
-            old_sigs = sorted(_comp_sig(c) for c in old.get("components", []))
-            new_sigs = sorted(_comp_sig(c) for c in result.get("components", []))
-            if old_sigs == new_sigs and old.get("date") == result.get("date"):
-                menu_changed = False
-                old_published_at = old.get("menu_published_at")
-        except (json.JSONDecodeError, OSError):
+            existing = json.loads(UNKNOWN_LOG.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
             pass
-
-    if not menu_changed:
-        # Menü aynı, dosyaya dokunma → workflow commit atmaz → Vercel boşa deploy etmez
-        print(f"[scrape] menü aynı ({result.get('date')}, {len(result['components'])} bileşen), dosya güncellenmedi")
-        return False
-
-    # Menü değişti — menu_published_at şu anki zamana set edilir
-    result["menu_published_at"] = result["fetched_at"]
-
-    MENUS_DIR.mkdir(parents=True, exist_ok=True)
-    date = result["date"]
-    menu_file = MENUS_DIR / f"{date}.json"
-    menu_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    CURRENT_FILE.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    if old_published_at:
-        print(f"[scrape] MENÜ DEĞİŞTİ! yazıldı: {menu_file.name}, {len(result['components'])} bileşen")
-    else:
-        print(f"[scrape] yeni menü yazıldı: {menu_file.name}, {len(result['components'])} bileşen, {result['unknown_count']} bilinmeyen")
-
-    if result["unknowns"]:
-        existing = []
-        if UNKNOWN_LOG.exists():
-            try:
-                existing = json.loads(UNKNOWN_LOG.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                existing = []
-        existing.append({"date": date, "items": result["unknowns"]})
-        UNKNOWN_LOG.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
-    return True
+    existing.append({"date": menu["date"], "items": menu["unknowns"]})
+    UNKNOWN_LOG.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def rebuild_foods_index() -> None:
@@ -286,8 +281,11 @@ def main() -> int:
 
     result = scrape(html)
     save(result)
-    print(json.dumps({"status": result["status"], "count": len(result.get("components", []))},
-                     ensure_ascii=False))
+    if result["status"] == "layout-changed":
+        print("::error::Menü bölümü tanınmadı, site tasarımı değişmiş olabilir. "
+              "scraper/scrape.py içindeki extract_days güncellenmeli.")
+        # Hatalı run GitHub'dan mail attırır; 15 dk'da bir değil sadece 09:xx'te uyar
+        return 1 if datetime.now(TZ_TR).hour == 9 else 0
     return 0
 
 

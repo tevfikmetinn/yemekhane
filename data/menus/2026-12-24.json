@@ -1,18 +1,65 @@
 {
   "status": "ok",
   "date": "2026-12-24",
-  "site_date": null,
-  "fetched_at": "2026-12-24T08:00:53.247197+03:00",
+  "site_date": "24 Aralık 2026 Perşembe",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-24T17:54:33.850164+03:00",
   "components": [
     {
-      "raw": "Haftalık Menü",
+      "raw": "Tas Kebap",
+      "role": "Ana Yemek",
+      "food_id": "tas-kebap",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 237.0,
+        "protein_g": 17.6,
+        "carb_g": 4.3,
+        "fat_g": 16.6
+      }
+    },
+    {
+      "raw": "Pirinç Pilavı",
+      "role": "Yardımcı Yemek",
+      "food_id": "pirinc-pilavi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 326.0,
+        "protein_g": 4.1,
+        "carb_g": 49.1,
+        "fat_g": 12.6
+      }
+    },
+    {
+      "raw": "Kadayıf",
+      "role": "Eşlikçi",
       "food_id": null,
-      "needs_review": true
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 246.0,
+        "protein_g": 3.0,
+        "carb_g": 27.0,
+        "fat_g": 14.0
+      }
+    },
+    {
+      "raw": "Ayran",
+      "role": "Tamamlayıcı",
+      "food_id": "ayran",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 72.0,
+        "protein_g": 4.0,
+        "carb_g": 5.6,
+        "fat_g": 3.6
+      }
     }
   ],
   "unknown_count": 1,
   "unknowns": [
-    "Haftalık Menü"
+    "Kadayıf"
   ],
-  "menu_published_at": "2026-12-24T08:00:53.247197+03:00"
+  "menu_published_at": "2026-12-24T17:54:33.850164+03:00"
 }

@@ -1,18 +1,64 @@
 {
   "status": "ok",
   "date": "2026-12-23",
-  "site_date": null,
-  "fetched_at": "2026-12-23T08:01:08.264036+03:00",
+  "site_date": "23 Aralık 2026 Çarşamba",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-24T17:54:33.850164+03:00",
   "components": [
     {
-      "raw": "Haftalık Menü",
+      "raw": "Somon Kızartma",
+      "role": "Ana Yemek",
       "food_id": null,
-      "needs_review": true
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 460.0,
+        "protein_g": 48.0,
+        "fat_g": 30.0
+      }
+    },
+    {
+      "raw": "Tarhana Çorba",
+      "role": "Yardımcı Yemek",
+      "food_id": null,
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 183.0,
+        "protein_g": 7.9,
+        "carb_g": 22.8,
+        "fat_g": 6.7
+      }
+    },
+    {
+      "raw": "Mevsim Salata",
+      "role": "Eşlikçi",
+      "food_id": "mevsim-salatasi",
+      "score": 0.929,
+      "auto": true,
+      "nutrition": {
+        "kcal": 123.0,
+        "protein_g": 1.3,
+        "carb_g": 6.3,
+        "fat_g": 10.3
+      }
+    },
+    {
+      "raw": "Tahin Helva",
+      "role": "Tamamlayıcı",
+      "food_id": "tahin-helvasi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 212.0,
+        "protein_g": 3.4,
+        "carb_g": 17.0,
+        "fat_g": 14.5
+      }
     }
   ],
-  "unknown_count": 1,
+  "unknown_count": 2,
   "unknowns": [
-    "Haftalık Menü"
+    "Somon Kızartma",
+    "Tarhana Çorba"
   ],
-  "menu_published_at": "2026-12-23T08:01:08.264036+03:00"
+  "menu_published_at": "2026-12-24T17:54:33.850164+03:00"
 }

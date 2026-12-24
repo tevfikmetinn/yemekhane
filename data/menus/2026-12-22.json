@@ -1,18 +1,65 @@
 {
   "status": "ok",
   "date": "2026-12-22",
-  "site_date": null,
-  "fetched_at": "2026-12-22T08:00:59.174032+03:00",
+  "site_date": "22 Aralık 2026 Salı",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-24T17:54:33.850164+03:00",
   "components": [
     {
-      "raw": "Haftalık Menü",
+      "raw": "Etli Taze Fasulye",
+      "role": "Ana Yemek",
       "food_id": null,
-      "needs_review": true
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 222.0,
+        "protein_g": 11.1,
+        "carb_g": 17.9,
+        "fat_g": 11.8
+      }
+    },
+    {
+      "raw": "Pirinç Pilavı",
+      "role": "Yardımcı Yemek",
+      "food_id": "pirinc-pilavi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 326.0,
+        "protein_g": 4.1,
+        "carb_g": 49.1,
+        "fat_g": 12.6
+      }
+    },
+    {
+      "raw": "Mercimek Çorba",
+      "role": "Eşlikçi",
+      "food_id": "mercimek-corbasi",
+      "score": 0.933,
+      "auto": true,
+      "nutrition": {
+        "kcal": 183.0,
+        "protein_g": 7.9,
+        "carb_g": 22.8,
+        "fat_g": 6.7
+      }
+    },
+    {
+      "raw": "Tulumba",
+      "role": "Tamamlayıcı",
+      "food_id": "tulumba-tatlisi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 430.0,
+        "protein_g": 6.5,
+        "carb_g": 70.2,
+        "fat_g": 13.7
+      }
     }
   ],
   "unknown_count": 1,
   "unknowns": [
-    "Haftalık Menü"
+    "Etli Taze Fasulye"
   ],
-  "menu_published_at": "2026-12-22T08:00:59.174032+03:00"
+  "menu_published_at": "2026-12-24T17:54:33.850164+03:00"
 }

@@ -45,14 +45,6 @@ function fillForm(data) {
   form.elements["name"].value = data.name || "";
   form.elements["aliases"].value = (data.aliases || []).join(", ");
   form.elements["category"].value = data.category || "ana-yemek";
-  form.elements["portion_g"].value = data.portion_g ?? 200;
-  const n = data.nutrition || {};
-  form.elements["kcal"].value = n.kcal ?? 0;
-  form.elements["protein_g"].value = n.protein_g ?? 0;
-  form.elements["carb_g"].value = n.carb_g ?? 0;
-  form.elements["fat_g"].value = n.fat_g ?? 0;
-  form.elements["fiber_g"].value = n.fiber_g ?? 0;
-  form.elements["nutrition_source"].value = data.nutrition_source || "ai_estimate";
   form.elements["notes"].value = data.notes || "";
   form.elements["is_generic"].checked = !!data.is_generic;
   formTitle.textContent = `Düzenle: ${data.name || data.id}`;
@@ -75,15 +67,6 @@ function collectForm() {
     aliases,
     category: f["category"].value,
     image: `images/foods/${id}.jpg`,
-    portion_g: Number(f["portion_g"].value) || 0,
-    nutrition: {
-      kcal: Number(f["kcal"].value) || 0,
-      protein_g: Number(f["protein_g"].value) || 0,
-      carb_g: Number(f["carb_g"].value) || 0,
-      fat_g: Number(f["fat_g"].value) || 0,
-      fiber_g: Number(f["fiber_g"].value) || 0,
-    },
-    nutrition_source: f["nutrition_source"].value,
     is_generic: f["is_generic"].checked,
     notes: f["notes"].value.trim(),
     updated_at: new Date().toISOString().slice(0, 10),

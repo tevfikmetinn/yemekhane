@@ -8,9 +8,10 @@ async function loadJSON(path) {
   return resp.json();
 }
 
-function fmt(n, digits = 0) {
+function fmt(n) {
+  // Okulun yazdığı gibi: 17.6 -> "17.6", 237 -> "237" (yuvarlama yok, sadece toplama hatası temizlenir)
   if (n == null || isNaN(n)) return "–";
-  return Number(n).toFixed(digits);
+  return String(Math.round(n * 10) / 10);
 }
 
 function trDate(iso) {
@@ -25,9 +26,9 @@ function trTime(iso) {
   return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function renderComponent(c, food, foodIndex) {
+function renderComponent(c, food) {
   const div = document.createElement("article");
-  div.className = "component" + (food ? "" : " unknown") + (food?.is_generic ? " generic" : "");
+  div.className = "component" + (food ? "" : " unknown");
 
   const thumb = document.createElement("div");
   thumb.className = "thumb";
@@ -44,54 +45,29 @@ function renderComponent(c, food, foodIndex) {
   const body = document.createElement("div");
   body.className = "body";
   const h3 = document.createElement("h3");
-  h3.textContent = food ? food.name : c.raw;
+  h3.textContent = c.raw;
   if (!food) {
     const badge = document.createElement("span");
     badge.className = "badge";
-    badge.textContent = "yeni · görseli yok";
-    h3.appendChild(badge);
-  } else if (food.is_generic) {
-    const badge = document.createElement("span");
-    badge.className = "badge generic-badge";
-    badge.textContent = "tür belirsiz";
-    h3.appendChild(badge);
-  } else if (c.needs_review) {
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = "yaklaşık eşleşme";
+    badge.textContent = "görseli yok";
     h3.appendChild(badge);
   }
   body.appendChild(h3);
 
   const meta = document.createElement("div");
   meta.className = "meta";
-  if (food) {
-    meta.textContent = `${food.category || ""} · ~${food.portion_g || "?"} g porsiyon`;
-  } else {
-    meta.textContent = `Bu bileşen henüz veritabanında yok`;
-  }
+  meta.textContent = c.role || "";
   body.appendChild(meta);
-
-  // Generic ise: aynı kategorideki spesifik bileşenleri listele
-  if (food?.is_generic && foodIndex) {
-    const variants = foodIndex
-      .filter(e => e.category === food.category && !e.is_generic)
-      .map(e => e.name)
-      .filter(Boolean);
-    if (variants.length) {
-      const note = document.createElement("div");
-      note.className = "generic-note";
-      note.innerHTML = `<small>📋 Olası seçenekler: <strong>${variants.join(" · ")}</strong></small>
-        <small class="muted">Görsel ve değerler en sık çıkan örnek içindir, gerçek menü farklı olabilir.</small>`;
-      body.appendChild(note);
-    }
-  }
 
   const nut = document.createElement("div");
   nut.className = "nut";
-  if (food && food.nutrition) {
-    nut.innerHTML = `<span class="big">${fmt(food.nutrition.kcal)} kcal</span>
-      P ${fmt(food.nutrition.protein_g)} · K ${fmt(food.nutrition.carb_g)} · Y ${fmt(food.nutrition.fat_g)}`;
+  const n = c.nutrition;
+  if (n) {
+    const macros = [["P", n.protein_g], ["K", n.carb_g], ["Y", n.fat_g]]
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => `${k} ${fmt(v)}`)
+      .join(" · ");
+    nut.innerHTML = `<span class="big">${fmt(n.kcal)} kcal</span> ${macros}`;
   } else {
     nut.textContent = "–";
   }
@@ -114,25 +90,16 @@ async function loadFoodIndex(currentData) {
   return map;
 }
 
-async function loadFullIndex() {
-  // _index.json — tüm bileşenlerin meta listesi (generic kartların "olası seçenekler"i için)
-  try {
-    return await loadJSON(`${DATA_BASE}/foods/_index.json`);
-  } catch (e) {
-    return [];
-  }
-}
-
-function computeTotals(components, foods) {
+function computeTotals(components) {
   const t = { kcal: 0, protein_g: 0, carb_g: 0, fat_g: 0 };
   let counted = 0;
   for (const c of components) {
-    const f = c.food_id && foods[c.food_id];
-    if (!f || !f.nutrition) continue;
-    t.kcal += +f.nutrition.kcal || 0;
-    t.protein_g += +f.nutrition.protein_g || 0;
-    t.carb_g += +f.nutrition.carb_g || 0;
-    t.fat_g += +f.nutrition.fat_g || 0;
+    const n = c.nutrition;
+    if (!n) continue;
+    t.kcal += +n.kcal || 0;
+    t.protein_g += +n.protein_g || 0;
+    t.carb_g += +n.carb_g || 0;
+    t.fat_g += +n.fat_g || 0;
     counted++;
   }
   return { ...t, counted };
@@ -215,17 +182,15 @@ async function main() {
     bannerSlot.innerHTML = "";
   }
 
-  const [foods, fullIndex] = await Promise.all([
-    loadFoodIndex(current),
-    loadFullIndex(),
-  ]);
+  const foods = await loadFoodIndex(current);
   root.innerHTML = "";
   for (const c of current.components) {
-    const food = c.food_id ? foods[c.food_id] : null;
-    root.appendChild(renderComponent(c, food, fullIndex));
+    // Eşleşme sadece fotoğraf içindir: emin değilsek gösterme
+    const food = c.food_id && !c.needs_review ? foods[c.food_id] : null;
+    root.appendChild(renderComponent(c, food));
   }
 
-  const totals = computeTotals(current.components, foods);
+  const totals = computeTotals(current.components);
   if (totals.counted > 0) {
     document.getElementById("t-kcal").textContent = fmt(totals.kcal);
     document.getElementById("t-protein").textContent = fmt(totals.protein_g);
@@ -258,7 +223,7 @@ function renderMacroDonut(totals) {
   if (macroKcal) macroKcal.textContent = fmt(totals.kcal);
 
   const r = (n) => `%${Math.round(n)}`;
-  const g = (n) => `${Math.round(+n || 0)} g`;
+  const g = (n) => `${fmt(+n || 0)} g`;
 
   const set = (id, val) => {
     const el = document.getElementById(id);
@@ -297,7 +262,7 @@ function setupMacroDetail(data) {
     detail.dataset.active = key;
     document.getElementById("md-name").textContent = meta.name;
     document.getElementById("md-pct").textContent = `%${Math.round(v.pct)}`;
-    document.getElementById("md-g").textContent = `${Math.round(v.g)} g`;
+    document.getElementById("md-g").textContent = `${fmt(v.g)} g`;
     document.getElementById("md-kcal").textContent = `${Math.round(v.kcal)} kcal`;
   }
 
@@ -348,4 +313,3 @@ main().catch(err => {
     `<div class="empty">Bir şeyler ters gitti: ${err.message}</div>`;
 });
 
-// Geri bildirim formu kaldırıldı — yarın Telegram bot ile birleştirilecek.

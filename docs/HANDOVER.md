@@ -1,5 +1,12 @@
 # Yemekhanem Projesi — Tam Devir Dökümanı
 
+> **24 Aralık 2026 güncellemesi — önce bunu oku.** Okulun sitesi Kasım 2026'da haftalık menüye geçti ve besin değerlerini kendisi yayınlıyor.
+> - Scraper artık `<section class="fm-panel">` panellerini (her biri bir gün) okur: `scraper/scrape.py` → `extract_days`. Aşağıdaki `box` / `food-date` anlatımı eskidir.
+> - İsim ve besin değeri okulun sitesinden gelir (menü JSON'unda `components[].nutrition`). `data/foods/*.json` artık esas olarak **fotoğraf eşleştirmek** içindir.
+> - Emin olunmayan eşleşmede (`needs_review`) fotoğraf gösterilmez.
+> - Tasarım yeniden değişirse veri yazılmaz; workflow saat 09:xx'te hata verir (GitHub mail atar).
+> - `data/menus/` içinde 2026-11-25 – 2026-12-18 arası bozuktur (yalnızca "Haftalık Menü" yazar), 2026-10-19/20/21 ise birkaç günün yemeğini birlikte içerir. İstatistikte bunları atla.
+
 > Bu dökümanı **başka bir AI** veya **yeni bir yardımcı** okuyup projeyi devralabilir.
 > Tüm sistemler, tüm endpoint'ler, tüm akışlar, kim ne yapıyor.
 > Tarih: 2026-05-20

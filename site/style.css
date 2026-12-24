@@ -755,14 +755,14 @@ footer {
 }
 .disclaimer strong { color: var(--accent); }
 
-.meta {
+footer .meta {
   text-align: center;
   color: var(--muted);
   font-size: 0.78rem;
   margin-top: 16px;
   letter-spacing: 0.01em;
 }
-.meta strong { color: var(--ink-soft); font-weight: 600; }
+footer .meta strong { color: var(--ink-soft); font-weight: 600; }
 
 a {
   color: var(--accent);

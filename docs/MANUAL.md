@@ -1,5 +1,7 @@
 # 📖 Manuel Veri Yönetimi Rehberi
 
+> **Aralık 2026:** İsim ve besin değerleri okulun sitesinden otomatik gelir. JSON'u yalnızca yemeğe **fotoğraf** eklemek için açarsın.
+
 Bu rehber **terminal kullanmadan**, sadece **github.com** üzerinden tarayıcıda her şeyi nasıl yapacağını anlatır. Adım adım, 3 yaşındaki çocuğa anlatır gibi 🍼
 
 > **Repo URL:** https://github.com/tevfikmetinn/yemekhane
@@ -94,15 +96,6 @@ Diyelim ki bugün menüde "İSKENDER KÖFTE" yazıyor ama sitemiz bunu tanımıy
   ],
   "category": "ana-yemek",
   "image": "images/foods/iskender-kofte.png",
-  "portion_g": 220,
-  "nutrition": {
-    "kcal": 400,
-    "protein_g": 22,
-    "carb_g": 18,
-    "fat_g": 26,
-    "fiber_g": 2
-  },
-  "nutrition_source": "ai_estimate",
   "is_generic": false,
   "notes": "",
   "updated_at": "2026-05-20"
@@ -118,8 +111,6 @@ Diyelim ki bugün menüde "İSKENDER KÖFTE" yazıyor ama sitemiz bunu tanımıy
 | `"aliases"` | Yemekhanenin yazabileceği farklı varyantlar — virgül + tırnak |
 | `"category"` | Aşağıdaki tablodan seç |
 | `"image"` | `"images/foods/iskender-kofte.png"` |
-| `"portion_g"` | Tahmini gram |
-| `"nutrition"` | AI'ya sor (Claude/Gemini/ChatGPT), ortalamasını yaz |
 | `"notes"` | Ek bilgi (boş bırakabilirsin) |
 | `"updated_at"` | Bugünün tarihi (`"2026-05-20"`) |
 
