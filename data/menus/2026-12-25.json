@@ -1,0 +1,65 @@
+{
+  "status": "ok",
+  "date": "2026-12-25",
+  "site_date": "25 Aralık 2026 Cuma",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-25T08:00:48.726339+03:00",
+  "components": [
+    {
+      "raw": "Kıymalı Pırasa",
+      "role": "Ana Yemek",
+      "food_id": "karniyarik",
+      "score": 0.733,
+      "auto": false,
+      "needs_review": true,
+      "nutrition": {
+        "kcal": 187.0,
+        "protein_g": 11.3,
+        "carb_g": 9.1,
+        "fat_g": 11.7
+      }
+    },
+    {
+      "raw": "Peynirli Makarna",
+      "role": "Yardımcı Yemek",
+      "food_id": "peynirli-makarna",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 354.0,
+        "protein_g": 10.7,
+        "carb_g": 47.4,
+        "fat_g": 13.5
+      }
+    },
+    {
+      "raw": "Ezogelin Çorba",
+      "role": "Eşlikçi",
+      "food_id": "ezogelin-corbasi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 115.0,
+        "protein_g": 1.8,
+        "carb_g": 12.8,
+        "fat_g": 6.3
+      }
+    },
+    {
+      "raw": "Yoğurt",
+      "role": "Tamamlayıcı",
+      "food_id": "yogurt",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 64.0,
+        "protein_g": 3.0,
+        "carb_g": 4.5,
+        "fat_g": 3.8
+      }
+    }
+  ],
+  "unknown_count": 0,
+  "unknowns": [],
+  "menu_published_at": "2026-12-25T08:00:48.726339+03:00"
+}
