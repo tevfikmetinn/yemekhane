@@ -1,0 +1,64 @@
+{
+  "status": "ok",
+  "date": "2026-12-30",
+  "site_date": "30 Aralık 2026 Çarşamba",
+  "nutrition_source": "official",
+  "fetched_at": "2026-12-30T08:00:56.406651+03:00",
+  "components": [
+    {
+      "raw": "Antep Tava",
+      "role": "Ana Yemek",
+      "food_id": "antep-tava",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 400.0,
+        "protein_g": 20.0,
+        "carb_g": 10.0,
+        "fat_g": 10.0
+      }
+    },
+    {
+      "raw": "Makarna",
+      "role": "Yardımcı Yemek",
+      "food_id": "peynirli-makarna",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 355.0,
+        "protein_g": 10.7,
+        "carb_g": 47.4,
+        "fat_g": 13.5
+      }
+    },
+    {
+      "raw": "Mercimek Çorba",
+      "role": "Eşlikçi",
+      "food_id": "mercimek-corbasi",
+      "score": 0.933,
+      "auto": true,
+      "nutrition": {
+        "kcal": 183.0,
+        "protein_g": 7.9,
+        "carb_g": 22.8,
+        "fat_g": 6.7
+      }
+    },
+    {
+      "raw": "Tahin Helva",
+      "role": "Tamamlayıcı",
+      "food_id": "tahin-helvasi",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 212.0,
+        "protein_g": 3.4,
+        "carb_g": 17.0,
+        "fat_g": 14.5
+      }
+    }
+  ],
+  "unknown_count": 0,
+  "unknowns": [],
+  "menu_published_at": "2026-12-30T08:00:56.406651+03:00"
+}
