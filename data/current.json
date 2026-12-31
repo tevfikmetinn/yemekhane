@@ -1,64 +1,64 @@
 {
   "status": "ok",
-  "date": "2026-12-30",
-  "site_date": "30 Aralık 2026 Çarşamba",
+  "date": "2026-12-31",
+  "site_date": "31 Aralık 2026 Perşembe",
   "nutrition_source": "official",
-  "fetched_at": "2026-12-30T08:00:56.406651+03:00",
+  "fetched_at": "2026-12-31T08:00:49.215590+03:00",
   "components": [
     {
-      "raw": "Antep Tava",
+      "raw": "Etli Nohut",
       "role": "Ana Yemek",
-      "food_id": "antep-tava",
+      "food_id": "etli-nohut",
       "score": 1.0,
       "auto": true,
       "nutrition": {
-        "kcal": 400.0,
-        "protein_g": 20.0,
-        "carb_g": 10.0,
-        "fat_g": 10.0
+        "kcal": 350.0,
+        "protein_g": 17.4,
+        "carb_g": 38.2,
+        "fat_g": 14.2
       }
     },
     {
-      "raw": "Makarna",
+      "raw": "Pirinç Pilavı",
       "role": "Yardımcı Yemek",
-      "food_id": "peynirli-makarna",
+      "food_id": "pirinc-pilavi",
       "score": 1.0,
       "auto": true,
       "nutrition": {
-        "kcal": 355.0,
-        "protein_g": 10.7,
-        "carb_g": 47.4,
-        "fat_g": 13.5
+        "kcal": 326.0,
+        "protein_g": 4.1,
+        "carb_g": 49.1,
+        "fat_g": 12.6
       }
     },
     {
-      "raw": "Mercimek Çorba",
+      "raw": "Turşu",
       "role": "Eşlikçi",
-      "food_id": "mercimek-corbasi",
-      "score": 0.933,
-      "auto": true,
-      "nutrition": {
-        "kcal": 183.0,
-        "protein_g": 7.9,
-        "carb_g": 22.8,
-        "fat_g": 6.7
-      }
-    },
-    {
-      "raw": "Tahin Helva",
-      "role": "Tamamlayıcı",
-      "food_id": "tahin-helvasi",
+      "food_id": "tursu",
       "score": 1.0,
       "auto": true,
       "nutrition": {
-        "kcal": 212.0,
-        "protein_g": 3.4,
-        "carb_g": 17.0,
-        "fat_g": 14.5
+        "kcal": 22.0,
+        "protein_g": 1.3,
+        "carb_g": 2.0,
+        "fat_g": 1.0
+      }
+    },
+    {
+      "raw": "Yoğurt",
+      "role": "Tamamlayıcı",
+      "food_id": "yogurt",
+      "score": 1.0,
+      "auto": true,
+      "nutrition": {
+        "kcal": 64.0,
+        "protein_g": 3.0,
+        "carb_g": 4.5,
+        "fat_g": 3.8
       }
     }
   ],
   "unknown_count": 0,
   "unknowns": [],
-  "menu_published_at": "2026-12-30T08:00:56.406651+03:00"
+  "menu_published_at": "2026-12-31T08:00:49.215590+03:00"
 }
